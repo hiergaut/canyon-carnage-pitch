@@ -2,7 +2,7 @@
 
 ## Présentation en ligne
 
-[Voir la présentation Canyon Carnage](https://USERNAME.github.io/canyon-carnage-pitch/)
+[Voir la présentation Canyon Carnage](https://hiergaut.github.io/canyon-carnage-pitch/)
 
 27 slides, deux vidéos locales, sans framework ni installation. Ouvrir index.html dans Firefox ou Chrome après extraction du ZIP. Pour tester via HTTP : `python -m http.server 8000`, puis http://localhost:8000.
 
