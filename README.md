@@ -43,3 +43,11 @@ Pour mettre à jour une V0.4 personnalisée sans écraser ses images ou vidéos,
 <script src="translations.js"></script>
 <script src="language.js"></script>
 ```
+
+## V0.6 — Cinq langues
+
+FR (défaut), EN, JA (japonais), ZH (chinois simplifié), ES (espagnol). Les titres, textes HTML, sommaire et notes sont traduits. Les médias et le PDF français existant restent inchangés. Pour mettre à jour le dépôt existant, copier `translations.js`, `language.js`, `style.css` et `README.md`. Les dictionnaires CC_EN, CC_JA, CC_ZH et CC_ES utilisent les textes français comme clés. Les polices CJK reposent sur les polices système.
+
+## V0.7 — Neuf langues
+
+Menu déroulant : français (par défaut), anglais, espagnol, japonais, chinois simplifié, chinois traditionnel, russe, turc et allemand. Les quatre dictionnaires ajoutés sont CC_ZH_TW, CC_RU, CC_TR et CC_DE. Le chinois traditionnel est converti depuis le chinois simplifié. Copier les quatre fichiers du patch à la racine du dépôt V0.6. Médias et PDF inchangés.

@@ -1,8 +1,9 @@
-/* Bilingual presentation. Edit translations.js to change the English wording. */
+/* Multilingual presentation. Edit translations.js to change translations. */
 (() => {
   'use strict';
-  const dictionary = window.CC_EN || {};
-  const translate = (text, lang) => lang === 'en' ? (dictionary[text] ?? text) : text;
+  const dictionaries = {en: window.CC_EN || {}, ja: window.CC_JA || {}, "zh-CN": window.CC_ZH || {}, es: window.CC_ES || {}, de: window.CC_DE || {}, ru: window.CC_RU || {}, tr: window.CC_TR || {}, "zh-TW": window.CC_ZH_TW || {}};
+  const hasTranslation = text => Object.values(dictionaries).some(d => Object.hasOwn(d,text));
+  const translate = (text, lang) => dictionaries[lang]?.[text] ?? text;
   const originals = [];
   const attributes = [];
   const roots = [document.querySelector('#deck'), document.querySelector('#menu'), document.querySelector('#controls')];
@@ -12,13 +13,13 @@
       const node = walker.currentNode;
       if (node.parentElement.closest('#counter,#links,#web,script,style,svg')) continue;
       const value = node.nodeValue.trim();
-      if (value && Object.hasOwn(dictionary, value)) originals.push({node, value, raw:node.nodeValue});
+      if (value && hasTranslation(value)) originals.push({node, value, raw:node.nodeValue});
     }
     for (const element of root.querySelectorAll('[data-title],[data-notes],[alt],[title]')) {
       for (const name of ['data-title','data-notes','alt','title']) {
         if (element.hasAttribute(name)) {
           const value=element.getAttribute(name);
-          if (Object.hasOwn(dictionary,value)) attributes.push({element,name,value});
+          if (hasTranslation(value)) attributes.push({element,name,value});
         }
       }
     }
@@ -26,10 +27,10 @@
   const control = document.createElement('div');
   control.id='languageSelector';
   control.setAttribute('role','group');
-  control.innerHTML = `<button type="button" data-language="fr" title="Français" aria-label="Français" aria-pressed="true"><svg viewBox="0 0 30 20" aria-hidden="true"><path fill="#153d91" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#e43d42" d="M20 0h10v20H20z"/></svg><span>FR</span></button><button type="button" data-language="en" title="English" aria-label="English" aria-pressed="false"><svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#17376c" d="M0 0h60v40H0z"/><path stroke="#fff" stroke-width="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c92339" stroke-width="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" stroke-width="13" d="M30 0v40M0 20h60"/><path stroke="#c92339" stroke-width="7" d="M30 0v40M0 20h60"/></svg><span>EN</span></button>`;
+  control.innerHTML = `<select id="languageChoice" aria-label="Langue de la présentation"><option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="ja">🇯🇵 日本語</option><option value="zh-CN">🇨🇳 简体中文</option><option value="zh-TW">🇭🇰 繁體中文</option><option value="ru">🇷🇺 Русский</option><option value="tr">🇹🇷 Türkçe</option><option value="de">🇩🇪 Deutsch</option></select>`;
   document.getElementById('controls').append(control);
   const style = document.createElement('style');
-  style.textContent = `#languageSelector{display:flex;align-items:center;gap:4px;padding-left:9px;border-left:1px solid #555}#languageSelector button{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;font-size:12px;font-weight:bold}#languageSelector svg{width:24px;height:16px;display:block;border:1px solid #ffffff30}#languageSelector button[aria-pressed=true]{border-color:var(--orange,#ff7136);background:#513120;color:#fff;box-shadow:inset 0 -2px var(--orange,#ff7136)}@media(max-width:730px){#controls{max-width:98vw;flex-wrap:wrap;justify-content:center;gap:4px}#controls button{padding:5px 7px;font-size:11px}#languageSelector{padding-left:4px}#languageSelector button{padding:4px 5px}#languageSelector svg{width:20px;height:14px}}`;
+  style.textContent = `#languageSelector{display:flex;align-items:center;padding-left:9px;border-left:1px solid #555}#languageChoice{max-width:145px;background:#171717;color:#fff;border:1px solid #666;border-radius:4px;padding:6px;font:inherit;font-size:13px}#languageChoice:focus{outline:2px solid #ff7136}@media(max-width:1050px){#controls{max-width:98vw;flex-wrap:wrap;justify-content:center;gap:4px}}`;
   document.head.append(style);
   let language='fr';
   function updateWebLabel(){
@@ -38,22 +39,20 @@
     if(button.textContent!==label) button.textContent=label;
   }
   function setLanguage(lang){
-    language=lang==='en'?'en':'fr';
+    language=Object.hasOwn(dictionaries,lang)?lang:'fr';
     document.documentElement.lang=language;
-    control.setAttribute('aria-label',language==='fr'?'Langue de la présentation':'Presentation language');
+    control.setAttribute('aria-label',language==='en'?'Presentation language':translate('Langue de la présentation',language));
     originals.forEach(({node,value,raw})=>{node.nodeValue=language==='fr'?raw:raw.replace(value,()=>translate(value,language));});
     attributes.forEach(({element,name,value})=>element.setAttribute(name,translate(value,language)));
     const slides=[...document.querySelectorAll('.slide')];
     document.querySelectorAll('#links button').forEach((button,i)=>{button.textContent=`${String(i+1).padStart(2,'0')} — ${slides[i].dataset.title}`;});
     const active=document.querySelector('.slide.active');
     if(active) document.getElementById('notePanel').textContent=active.dataset.notes;
-    control.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.language===language)));
+    control.querySelector('select').value=language;
+    control.querySelector('select').setAttribute('aria-label',translate('Langue de la présentation',language));
     updateWebLabel();
   }
-  control.addEventListener('click',event=>{
-    const button=event.target.closest('button[data-language]');
-    if(button) setLanguage(button.dataset.language);
-  });
+  control.querySelector('select').addEventListener('change',event=>setLanguage(event.target.value));
   new MutationObserver(updateWebLabel).observe(document.getElementById('web'),{childList:true,characterData:true,subtree:true});
   setLanguage('fr');
 })();

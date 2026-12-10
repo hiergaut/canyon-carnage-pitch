@@ -1236,3 +1236,13 @@ h1, h2, h3 {
     letter-spacing: 0.04em;
     line-height: 1.15;
 }
+
+/* CJK system fonts: keep the original FR/EN/ES typography. */
+html[lang="ja"] body {font-family:"Noto Sans CJK JP","Yu Gothic","Meiryo",sans-serif;}
+html[lang="zh-CN"] body {font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;}
+html[lang="ja"] h1,html[lang="ja"] h2,html[lang="zh-CN"] h1,html[lang="zh-CN"] h2 {font-family:inherit; font-weight:700; letter-spacing:0; line-height:1.15;}
+html[lang="ja"] .hero-number span,html[lang="zh-CN"] .hero-number span {font-family:inherit;}
+
+html[lang="zh-TW"] body {font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;}
+html[lang="zh-TW"] h1,html[lang="zh-TW"] h2,html[lang="zh-TW"] .hero-number span {font-family:inherit;letter-spacing:0;}
+html[lang="ru"] h1,html[lang="ru"] h2,html[lang="ru"] .hero-number span {font-family:"Arial",sans-serif;letter-spacing:0;}
